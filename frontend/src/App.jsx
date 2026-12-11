@@ -1,19 +1,108 @@
 
-function App() {
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
+
+import { AuthProvider } from "./context/AuthContext";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+
+import ProtectedRoute from "./components/ProtectedRoute";
+import DashboardLayout from "./layouts/DashboardLayout";
+
+function Placeholder({ title }) {
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white">
-      <h1 className="text-5xl font-bold text-indigo-400">
-        HireFlow AI
+    <div>
+      <h1 className="text-3xl font-bold">
+        {title}
       </h1>
 
-      <p className="mt-4 text-lg text-slate-400">
-        Agentic AI Recruitment Management System
+      <p className="mt-3 text-slate-500">
+        This module will be implemented soon.
       </p>
-
-      <button className="mt-8 bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-lg">
-        Get Started
-      </button>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+
+        <Routes>
+
+          <Route
+            path="/"
+            element={<Navigate to="/dashboard" replace />}
+          />
+
+          <Route
+            path="/login"
+            element={<Login />}
+          />
+
+          <Route
+            path="/register"
+            element={<Register />}
+          />
+
+          <Route element={<ProtectedRoute />}>
+
+            <Route element={<DashboardLayout />}>
+
+              <Route
+                path="/dashboard"
+                element={<Dashboard />}
+              />
+
+              <Route
+                path="/candidates"
+                element={<Placeholder title="Candidates" />}
+              />
+
+              <Route
+                path="/jobs"
+                element={<Placeholder title="Jobs" />}
+              />
+
+              <Route
+                path="/assistant"
+                element={<Placeholder title="AI Assistant" />}
+              />
+
+              <Route
+                path="/documents"
+                element={<Placeholder title="Documents" />}
+              />
+
+              <Route
+                path="/import"
+                element={<Placeholder title="Import CSV" />}
+              />
+
+              <Route
+                path="/audit"
+                element={<Placeholder title="Audit Logs" />}
+              />
+
+            </Route>
+
+          </Route>
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+
+        </Routes>
+
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
