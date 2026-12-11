@@ -29,7 +29,7 @@ const candidateSchema = new mongoose.Schema(
         experience: {
             type: Number,
             min: 0,
-            default: 0
+            default: null
         },
 
         noticePeriod: {
@@ -78,7 +78,11 @@ const candidateSchema = new mongoose.Schema(
 );
 
 // Useful indexes for searching candidates
-candidateSchema.index({ email: 1 });
+candidateSchema.index(
+    { email: 1 },
+    { unique: true }
+);
+
 candidateSchema.index({ stage: 1 });
 candidateSchema.index({ skills: 1 });
 

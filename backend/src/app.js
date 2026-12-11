@@ -1,13 +1,41 @@
 
 import express from "express";
 import cors from "cors";
+
 import authRoutes from "./routes/authRoutes.js";
+import candidateRoutes from "./routes/candidateRoutes.js";
+import jobRoutes from "./routes/jobRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
+
+import {
+    errorHandler
+} from "./middleware/errorMiddleware.js";
 
 const app = express();
 
+const allowedOrigins = [
+    process.env.CLIENT_URL || "http://localhost:5173"
+];
+
+if (process.env.NODE_ENV !== "production") {
+    allowedOrigins.push("https://hoppscotch.io");
+}
+
 app.use(cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true
+    origin: allowedOrigins,
+    credentials: true,
+    methods: [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ],
+    allowedHeaders: [
+        "Content-Type",
+        "Authorization"
+    ]
 }));
 
 app.use(express.json({ limit: "1mb" }));
@@ -16,23 +44,27 @@ app.use(express.urlencoded({
     extended: true
 }));
 
-// Health check
 app.get("/api/health", (req, res) => {
-    res.status(200).json({
+    res.json({
         success: true,
         message: "HireFlow AI API is running"
     });
 });
 
-// Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/candidates", candidateRoutes);
+app.use("/api/jobs", jobRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
-// Handle unknown routes
+// Unknown routes
 app.use((req, res) => {
     res.status(404).json({
         success: false,
         message: "Route not found"
     });
 });
+
+// Centralized error handler
+app.use(errorHandler);
 
 export default app;
