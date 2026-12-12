@@ -27,8 +27,12 @@ export const createCandidateSchema = z.object({
         z.string().trim().min(1).max(80)
     ).max(100).optional(),
 
-    experience: z.number().min(0).max(60).optional(),
-
+    experience: z.number()
+        .min(0)
+        .max(60)
+        .nullable()
+        .optional(),
+    
     noticePeriod: z.number().int()
         .min(0).max(365).nullable().optional(),
 

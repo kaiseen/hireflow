@@ -1,0 +1,10 @@
+
+Full Name,Email Address,Phone,Technical Skills,Experience,Notice Period,Availability Date,Stage
+"  rahul sharma  ",RAHUL.CSV@EXAMPLE.COM,9876543210,"React;Node.js;React",2 years,15 days,25/12/2026,applied
+PRIYA SINGH,priya.csv@example.com,9876543211,"Python|SQL",1.5 years,Immediate,2026-12-20,screening
+Amit Verma,amit.csv@example.com,9876543212,"Java;AWS",N/A,2 weeks,N/A,interview
+Neha Gupta,neha.csv@example.com,9876543213,"React;TypeScript",Fresher,1 month,2027-01-15,applied
+Rahul Duplicate,rahul.csv@example.com,9876543210,React,2,15,N/A,applied
+Invalid Candidate,invalid-email,9876543214,Python,2,10,N/A,applied
+Missing Experience,unknown.csv@example.com,,MongoDB,N/A,N/A,N/A,applied
+Invalid Date,date.csv@example.com,,Java,2,15,31/02/2027,applied

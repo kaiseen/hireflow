@@ -64,9 +64,10 @@ function CandidateForm({
                     : null
         };
 
-        if (form.experience !== "") {
-            data.experience = Number(form.experience);
-        }
+        data.experience =
+            form.experience === ""
+                ? null
+                : Number(form.experience);
 
         onSubmit(data);
     };

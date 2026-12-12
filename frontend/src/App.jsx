@@ -1,5 +1,6 @@
 import Candidates from "./pages/Candidates";
 import Jobs from "./pages/Jobs";
+import ImportCSV from "./pages/ImportCSV";
 
 import {
   BrowserRouter,
@@ -84,7 +85,7 @@ function App() {
 
               <Route
                 path="/import"
-                element={<Placeholder title="Import CSV" />}
+                element={<ImportCSV />}
               />
 
               <Route

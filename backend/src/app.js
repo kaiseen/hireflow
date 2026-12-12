@@ -1,6 +1,7 @@
 
 import express from "express";
 import cors from "cors";
+import importRoutes from "./routes/importRoutes.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import candidateRoutes from "./routes/candidateRoutes.js";
@@ -55,6 +56,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/candidates", candidateRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/import", importRoutes);
 
 // Unknown routes
 app.use((req, res) => {

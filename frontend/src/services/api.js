@@ -2,15 +2,12 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
-    headers: {
-        "Content-Type": "application/json"
-    }
+    baseURL: import.meta.env.VITE_API_URL
 });
 
-// Request interceptor
 api.interceptors.request.use(
-    (config) => {
+    config => {
+
         const token = localStorage.getItem("token");
 
         if (token) {
@@ -19,7 +16,8 @@ api.interceptors.request.use(
 
         return config;
     },
-    (error) => Promise.reject(error)
+
+    error => Promise.reject(error)
 );
 
 export default api;

@@ -1,9 +1,21 @@
-
+import multer from "multer";
 export const errorHandler = (err, req, res, next) => {
     console.error(err.message);
 
     if (res.headersSent) {
         return next(err);
+    }
+
+    if (err instanceof multer.MulterError) {
+        return res.status(
+            err.code === "LIMIT_FILE_SIZE" ? 413 : 400
+        ).json({
+            success: false,
+            message:
+                err.code === "LIMIT_FILE_SIZE"
+                    ? "CSV file must not exceed 2 MB"
+                    : "Invalid file upload"
+        });
     }
 
     if (err.name === "CastError") {
