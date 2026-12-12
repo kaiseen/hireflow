@@ -1,3 +1,5 @@
+import Candidates from "./pages/Candidates";
+import Jobs from "./pages/Jobs";
 
 import {
   BrowserRouter,
@@ -62,12 +64,12 @@ function App() {
 
               <Route
                 path="/candidates"
-                element={<Placeholder title="Candidates" />}
+                element={<Candidates />}
               />
 
               <Route
                 path="/jobs"
-                element={<Placeholder title="Jobs" />}
+                element={<Jobs />}
               />
 
               <Route
