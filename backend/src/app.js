@@ -8,6 +8,8 @@ import candidateRoutes from "./routes/candidateRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
+import actionRoutes from "./routes/actionRoutes.js";
+import auditRoutes from "./routes/auditRoutes.js";
 
 import {
     errorHandler
@@ -60,6 +62,8 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/import", importRoutes);
 app.use("/api/assistant", assistantRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/actions", actionRoutes);
+app.use("/api/audit", auditRoutes);
 
 // Unknown routes
 app.use((req, res) => {

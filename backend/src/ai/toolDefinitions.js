@@ -153,6 +153,53 @@ export const tools = [
                 additionalProperties: false
             }
         }
+    },
+
+    {
+        type: "function",
+
+        function: {
+
+            name: "propose_candidate_stage_change",
+
+            description:
+                "Create a pending stage change proposal only when the user explicitly requests a candidate stage change. Search for the candidate first. This tool does not execute the change.",
+
+            parameters: {
+
+                type: "object",
+
+                properties: {
+
+                    candidateId: {
+                        type: "string",
+                        description:
+                            "Exact candidate recordId returned by search_candidates"
+                    },
+
+                    proposedStage: {
+                        type: "string",
+
+                        enum: [
+                            "Applied",
+                            "Screening",
+                            "Interview",
+                            "Offer",
+                            "Hired",
+                            "Rejected"
+                        ]
+                    }
+                },
+
+                required: [
+                    "candidateId",
+                    "proposedStage"
+                ],
+
+                additionalProperties: false
+            }
+        }
     }
+
 
 ];

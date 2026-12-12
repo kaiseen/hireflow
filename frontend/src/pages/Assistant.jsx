@@ -1,6 +1,6 @@
 
 import { useState, useRef, useEffect } from "react";
-
+import ActionCard from "../components/ActionCard";
 import {
     Bot,
     Send,
@@ -254,6 +254,15 @@ function Assistant() {
                                 >
                                     {message.content}
                                 </div>
+                                
+                                {message.sources
+                                    ?.filter(source => source.type === "action")
+                                    .map(source => (
+                                        <ActionCard
+                                            key={source.recordId}
+                                            action={source.data}
+                                        />
+                                    ))}
 
                                 {/* Source citations */}
 

@@ -15,11 +15,17 @@ import {
     searchDocuments
 } from "./tools/documentTools.js";
 
+import {
+    proposeCandidateStage
+} from "./tools/actionTools.js";
+
+
 const toolRegistry = new Map([
     ["search_candidates", searchCandidates],
     ["search_jobs", searchJobs],
     ["get_recruitment_stats", getRecruitmentStats],
-    ["search_documents", searchDocuments]
+    ["search_documents", searchDocuments],
+    ["propose_candidate_stage_change", proposeCandidateStage]
 ]);
 
 export const executeTool = async (
@@ -49,9 +55,26 @@ export const executeTool = async (
 
         const args = JSON.parse(rawArguments || "{}");
 
-        return await handler(args);
+        if (
+            toolName === "propose_candidate_stage_change" &&
+            !["admin", "recruiter"].includes(user.role)
+        ) {
+            return {
+                error: "You do not have permission to propose changes"
+            };
+        }
+
+        return await handler(args, user);
 
     } catch (error) {
+
+        if (
+            [400, 403, 404, 409].includes(error.statusCode)
+        ) {
+            return {
+                error: error.message
+            };
+        }
 
         if (
             error.name === "ZodError" ||

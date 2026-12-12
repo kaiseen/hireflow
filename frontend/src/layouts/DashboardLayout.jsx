@@ -22,47 +22,60 @@ const menu = [
     {
         name: "Dashboard",
         path: "/dashboard",
-        icon: LayoutDashboard
+        icon: LayoutDashboard,
+        roles: ["admin", "recruiter", "viewer"]
     },
     {
         name: "Candidates",
         path: "/candidates",
-        icon: Users
+        icon: Users,
+        roles: ["admin", "recruiter", "viewer"]
     },
     {
         name: "Jobs",
         path: "/jobs",
-        icon: Briefcase
+        icon: Briefcase,
+        roles: ["admin", "recruiter", "viewer"]
     },
     {
         name: "Import CSV",
         path: "/import",
-        icon: Upload
+        icon: Upload,
+        roles: ["admin", "recruiter"]
     },
     {
         name: "Documents",
         path: "/documents",
-        icon: FileText
+        icon: FileText,
+        roles: ["admin", "recruiter", "viewer"]
     },
     {
         name: "AI Assistant",
         path: "/assistant",
-        icon: Bot
+        icon: Bot,
+        roles: ["admin", "recruiter", "viewer"]
     },
     {
         name: "Audit Logs",
         path: "/audit",
-        icon: ShieldCheck
+        icon: ShieldCheck,
+        roles: ["admin"]
     }
 ];
 
 function DashboardLayout() {
+
     const { user, logout } = useAuth();
     const navigate = useNavigate();
 
+    // Filter sidebar menu according to user role
+    const visibleMenu = menu.filter(item =>
+        item.roles.includes(user?.role)
+    );
+
     const handleLogout = () => {
         logout();
-        navigate("/login");
+        navigate("/login", { replace: true });
     };
 
     return (
@@ -77,7 +90,8 @@ function DashboardLayout() {
 
                 <nav className="flex-1 px-3 space-y-2">
 
-                    {menu.map((item) => (
+                    {visibleMenu.map(item => (
+
                         <NavLink
                             key={item.path}
                             to={item.path}
@@ -91,6 +105,7 @@ function DashboardLayout() {
                             <item.icon size={20} />
                             {item.name}
                         </NavLink>
+
                     ))}
 
                 </nav>
@@ -117,6 +132,7 @@ function DashboardLayout() {
                     <div className="flex items-center gap-3">
 
                         <div className="text-right">
+
                             <p className="font-medium">
                                 {user?.name}
                             </p>
@@ -124,10 +140,13 @@ function DashboardLayout() {
                             <p className="text-xs text-slate-500 capitalize">
                                 {user?.role}
                             </p>
+
                         </div>
 
                         <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
-                            {user?.name?.charAt(0).toUpperCase()}
+
+                            {user?.name?.charAt(0).toUpperCase() || "U"}
+
                         </div>
 
                     </div>
@@ -139,6 +158,7 @@ function DashboardLayout() {
                 </main>
 
             </div>
+
         </div>
     );
 }

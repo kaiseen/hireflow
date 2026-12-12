@@ -3,6 +3,7 @@ import Jobs from "./pages/Jobs";
 import ImportCSV from "./pages/ImportCSV";
 import Assistant from "./pages/Assistant";
 import Documents from "./pages/Documents";
+import AuditLogs from "./pages/AuditLogs";
 
 import {
   BrowserRouter,
@@ -85,15 +86,13 @@ function App() {
                 element={<Documents />}
               />
 
-              <Route
-                path="/import"
-                element={<ImportCSV />}
-              />
+              <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+                 <Route path="/audit" element={<AuditLogs />} />
+                  </Route>
 
-              <Route
-                path="/audit"
-                element={<Placeholder title="Audit Logs" />}
-              />
+                  <Route element={<ProtectedRoute allowedRoles={["admin", "recruiter"]} />}>
+                   <Route path="/import" element={<ImportCSV />} />
+                    </Route>
 
             </Route>
 

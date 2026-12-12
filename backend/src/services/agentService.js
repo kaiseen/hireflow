@@ -71,6 +71,26 @@ STRICT RULES:
     occurred unless the provided evidence confirms it.
 
 12. Keep the answer clear, concise and professional.
+13. If multiple candidates have the same name,
+    list the matching candidates with their
+    experience, skills, current stage and citations.
+
+14. If the user requests a modification and
+    multiple candidates match, ask the user
+    to identify the correct candidate.
+
+15. Ambiguous candidate identity is not the
+    same as missing information.
+
+16. Do not respond with the unknown answer
+    when relevant matching records exist
+    and clarification is required.
+
+17. If a candidate is already in the requested
+    stage, clearly mention this with a citation.
+
+18. Never claim that an action proposal exists
+    unless an action source confirms it.
 
 EXAMPLE:
 
@@ -255,6 +275,7 @@ ${UNKNOWN_ANSWER}
 // MAIN AGENT
 // ==========================================
 
+
 export const runAgent = async (
     question,
     user,
@@ -268,9 +289,7 @@ export const runAgent = async (
             role: "system",
             content: SYSTEM_PROMPT
         },
-
         ...history,
-
         {
             role: "user",
             content: question
@@ -282,11 +301,7 @@ export const runAgent = async (
 
     let toolCallCount = 0;
     let successfulToolCalls = 0;
-
-
-    // ======================================
-    // AGENT EXECUTION LOOP
-    // ======================================
+    let proposalAttempted = false;
 
     for (
         let iteration = 0;
@@ -294,17 +309,11 @@ export const runAgent = async (
         iteration++
     ) {
 
-        console.log(
-            `Agent iteration: ${iteration + 1}`
-        );
-
         const completion =
             await groq.chat.completions.create({
 
                 model: getGroqModel(),
-
                 messages,
-
                 tools,
 
                 tool_choice:
@@ -313,7 +322,6 @@ export const runAgent = async (
                         : "auto",
 
                 temperature: 0.1,
-
                 max_completion_tokens: 1500
             });
 
@@ -324,26 +332,16 @@ export const runAgent = async (
             throw new Error("Empty AI response");
         }
 
-
-        // ==================================
-        // MODEL HAS FINISHED USING TOOLS
-        // ==================================
-
         if (!response.tool_calls?.length) {
 
             if (!successfulToolCalls) {
-
                 return {
-                    answer:
-                        "I don't know based on the available data. I could not retrieve the required information.",
-
+                    answer: UNKNOWN_ANSWER,
                     sources: [],
-
                     toolTrace
                 };
             }
 
-            // Generate a dedicated cited answer
             const answer = await generateFinalAnswer(
                 groq,
                 question,
@@ -358,24 +356,11 @@ export const runAgent = async (
             };
         }
 
-
-        // ==================================
-        // PRESERVE ASSISTANT TOOL CALLS
-        // ==================================
-
         messages.push({
-
             role: "assistant",
-
             content: response.content || null,
-
             tool_calls: response.tool_calls
         });
-
-
-        // ==================================
-        // EXECUTE REQUESTED TOOLS
-        // ==================================
 
         for (const call of response.tool_calls) {
 
@@ -383,27 +368,54 @@ export const runAgent = async (
 
             const toolName = call.function.name;
 
-            console.log(
-                `Executing tool: ${toolName}`
-            );
+            const isProposal =
+                toolName ===
+                "propose_candidate_stage_change";
 
             let result;
 
             try {
 
-                result =
-                    toolCallCount <= MAX_TOOL_CALLS
+                if (toolCallCount > MAX_TOOL_CALLS) {
 
-                        ? await executeTool(
-                            toolName,
-                            call.function.arguments,
-                            user
-                        )
+                    result = {
+                        error: "Tool execution limit reached"
+                    };
 
-                        : {
-                            error:
-                                "Tool execution limit reached"
-                        };
+                } else if (
+                    isProposal &&
+                    proposalAttempted
+                ) {
+
+                    result = {
+                        error:
+                            "Only one proposal is allowed per request"
+                    };
+
+                } else if (
+                    isProposal &&
+                    !["admin", "recruiter"].includes(
+                        user?.role
+                    )
+                ) {
+
+                    result = {
+                        error:
+                            "You do not have permission to propose changes"
+                    };
+
+                } else {
+
+                    if (isProposal) {
+                        proposalAttempted = true;
+                    }
+
+                    result = await executeTool(
+                        toolName,
+                        call.function.arguments,
+                        user
+                    );
+                }
 
                 if (
                     !result ||
@@ -427,11 +439,9 @@ export const runAgent = async (
             }
 
             let toolResult = result;
+            let proposalSource = null;
 
-
-            // ==============================
-            // COLLECT SOURCES
-            // ==============================
+            // Collect source evidence
 
             if (!result.error) {
 
@@ -453,48 +463,57 @@ export const runAgent = async (
                     return source;
                 });
 
+                if (isProposal) {
 
-                // ==========================
-                // QUERY EVIDENCE
-                // ==========================
+                    proposalSource = records.find(
+                        source =>
+                            source.type === "action" &&
+                            source.data?.actionId &&
+                            source.data?.status === "pending"
+                    );
 
-                const searchSource = {
+                    toolResult = {
+                        ...result,
+                        records
+                    };
 
-                    id: `S${sources.length + 1}`,
+                } else {
 
-                    type: "query",
+                    const searchSource = {
 
-                    recordId: null,
+                        id: `S${sources.length + 1}`,
 
-                    title:
-                        `Database query: ${toolName}`,
+                        type: "query",
 
-                    data: {
-                        total:
-                            result.total ?? null,
+                        recordId: null,
 
-                        returned:
-                            result.returned ??
-                            records.length,
+                        title: `Database query: ${toolName}`,
 
-                        truncated:
-                            result.truncated ?? false
-                    }
-                };
+                        data: {
 
-                sources.push(searchSource);
+                            total:
+                                result.total ?? null,
 
-                toolResult = {
-                    ...result,
-                    records,
-                    querySource: searchSource
-                };
+                            returned:
+                                result.returned ??
+                                records.length,
+
+                            truncated:
+                                result.truncated ?? false
+                        }
+                    };
+
+                    sources.push(searchSource);
+
+                    toolResult = {
+                        ...result,
+                        records,
+                        querySource: searchSource
+                    };
+                }
             }
 
-
-            // ==============================
-            // TOOL TRACE
-            // ==============================
+            // Record tool execution
 
             toolTrace.push({
 
@@ -511,11 +530,6 @@ export const runAgent = async (
                     )
             });
 
-
-            // ==============================
-            // SEND TOOL RESULT TO MODEL
-            // ==============================
-
             messages.push({
 
                 role: "tool",
@@ -524,15 +538,53 @@ export const runAgent = async (
 
                 content: JSON.stringify(toolResult)
             });
+
+            // Return trusted approval card data
+
+            if (proposalSource) {
+
+                const {
+                    candidateName,
+                    currentStage,
+                    proposedStage
+                } = proposalSource.data;
+
+                return {
+
+                    answer:
+                        `A stage change has been proposed for ` +
+                        `${candidateName}, from ${currentStage} ` +
+                        `to ${proposedStage}. ` +
+                        `Please approve or reject the action below. ` +
+                        `No candidate changes have been made. ` +
+                        `[${proposalSource.id}]`,
+
+                    sources,
+                    toolTrace
+                };
+            }
+
+            // Handle unsuccessful action proposals
+
+            if (isProposal && result.error) {
+
+                return {
+                    answer:
+                        `Unable to create action proposal: ${result.error}. ` +
+                        `No candidate changes have been made.`,
+                    sources,
+                    toolTrace
+                };
+            }
         }
     }
 
+    // Iteration limit reached
 
-    // ======================================
-    // ITERATION LIMIT REACHED
-    // ======================================
-
-    if (successfulToolCalls > 0 && sources.length > 0) {
+    if (
+        successfulToolCalls > 0 &&
+        sources.length > 0
+    ) {
 
         const answer = await generateFinalAnswer(
             groq,
@@ -549,11 +601,12 @@ export const runAgent = async (
     }
 
     return {
+
         answer:
             "I could not complete the request within the tool execution limit. Please ask a more specific question.",
 
         sources,
-
         toolTrace
     };
 };
+
