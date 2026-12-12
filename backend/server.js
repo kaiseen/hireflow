@@ -1,9 +1,4 @@
-
-
 import "dotenv/config";
-
-
-
 import app from "./src/app.js";
 import connectDB from "./src/config/db.js";
 
@@ -13,9 +8,9 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        app.listen(PORT, () => {
+        app.listen(PORT,"0.0.0.0", () => {
             console.log(
-                `Server running on http://localhost:${PORT}`
+                `Server running on port: ${PORT}`
             );
         });
 
