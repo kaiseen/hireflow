@@ -117,4 +117,42 @@ export const tools = [
             }
         }
     }
+
+
+    ,{
+        type: "function",
+
+        function: {
+
+            name: "search_documents",
+
+            description:
+                "Search uploaded HR policies, recruitment guidelines, company rules and other documents. Use concise relevant keywords.",
+
+            parameters: {
+
+                type: "object",
+
+                properties: {
+
+                    query: {
+                        type: "string",
+                        description:
+                            "Relevant document search keywords"
+                    },
+
+                    limit: {
+                        type: "integer",
+                        description:
+                            "Maximum chunks to retrieve, from 1 to 10"
+                    }
+                },
+
+                required: ["query"],
+
+                additionalProperties: false
+            }
+        }
+    }
+
 ];

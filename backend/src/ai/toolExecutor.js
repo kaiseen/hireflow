@@ -11,10 +11,15 @@ import {
     getRecruitmentStats
 } from "./tools/statsTools.js";
 
+import {
+    searchDocuments
+} from "./tools/documentTools.js";
+
 const toolRegistry = new Map([
     ["search_candidates", searchCandidates],
     ["search_jobs", searchJobs],
-    ["get_recruitment_stats", getRecruitmentStats]
+    ["get_recruitment_stats", getRecruitmentStats],
+    ["search_documents", searchDocuments]
 ]);
 
 export const executeTool = async (

@@ -3,11 +3,11 @@ import express from "express";
 import cors from "cors";
 import importRoutes from "./routes/importRoutes.js";
 import assistantRoutes from "./routes/assistantRoutes.js";
-
 import authRoutes from "./routes/authRoutes.js";
 import candidateRoutes from "./routes/candidateRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import documentRoutes from "./routes/documentRoutes.js";
 
 import {
     errorHandler
@@ -59,6 +59,7 @@ app.use("/api/jobs", jobRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/import", importRoutes);
 app.use("/api/assistant", assistantRoutes);
+app.use("/api/documents", documentRoutes);
 
 // Unknown routes
 app.use((req, res) => {

@@ -290,13 +290,35 @@ function Assistant() {
 
                                                 )}
 
-                                                <pre className="bg-slate-50 text-xs p-3 rounded-lg mt-2 overflow-x-auto">
-                                                    {JSON.stringify(
-                                                        source.data,
-                                                        null,
-                                                        2
-                                                    )}
-                                                </pre>
+
+                                                {source.type === "document" ? (
+
+                                                    <div className="bg-slate-50 p-3 rounded-lg mt-2">
+
+                                                        <p className="text-xs font-medium text-indigo-600">
+
+                                                            {source.data.fileName}
+
+                                                            {source.data.page != null
+                                                                ? ` · Page ${source.data.page}`
+                                                                : ` · Chunk ${source.data.chunkIndex + 1}`}
+
+                                                        </p>
+
+                                                        <p className="text-sm text-slate-700 mt-2 whitespace-pre-wrap">
+                                                            {source.data.excerpt}
+                                                        </p>
+
+                                                    </div>
+
+                                                ) : (
+
+                                                    <pre className="bg-slate-50 text-xs p-3 rounded-lg mt-2 overflow-x-auto">
+                                                        {JSON.stringify(source.data, null, 2)}
+                                                    </pre>
+
+                                                )}
+
 
                                             </details>
 

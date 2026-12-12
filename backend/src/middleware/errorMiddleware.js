@@ -13,7 +13,7 @@ export const errorHandler = (err, req, res, next) => {
             success: false,
             message:
                 err.code === "LIMIT_FILE_SIZE"
-                    ? "CSV file must not exceed 2 MB"
+                    ? "File exceeds the allowed upload size"
                     : "Invalid file upload"
         });
     }

@@ -2,6 +2,7 @@ import Candidates from "./pages/Candidates";
 import Jobs from "./pages/Jobs";
 import ImportCSV from "./pages/ImportCSV";
 import Assistant from "./pages/Assistant";
+import Documents from "./pages/Documents";
 
 import {
   BrowserRouter,
@@ -81,7 +82,7 @@ function App() {
 
               <Route
                 path="/documents"
-                element={<Placeholder title="Documents" />}
+                element={<Documents />}
               />
 
               <Route
