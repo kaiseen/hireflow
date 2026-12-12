@@ -1,53 +1,75 @@
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import {
     ShieldCheck,
     ArrowRight,
-    CheckCircle,
-    XCircle
+    CheckCircle2,
+    XCircle,
+    Clock3,
+    Loader2,
+    AlertTriangle,
+    UserRound
 } from "lucide-react";
 
 import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
-import {
-    useAuth
-} from "../context/AuthContext";
+const statusStyles = {
+    pending: "bg-amber-50 text-amber-700",
+    approved: "bg-emerald-50 text-emerald-700",
+    rejected: "bg-slate-100 text-slate-600",
+    expired: "bg-red-50 text-red-600",
+    failed: "bg-red-50 text-red-600"
+};
 
 export default function ActionCard({ action }) {
 
     const { user } = useAuth();
 
-    const [status, setStatus] = useState(
-        action.status || "pending"
-    );
+    const actionKey = `hireflow_action_${action.actionId}`;
 
-    const [loading, setLoading] = useState(false);
+    const [status, setStatus] = useState(() => {
+        return (
+            sessionStorage.getItem(actionKey) ||
+            action.status ||
+            "pending"
+        );
+    });
+
+    useEffect(() => {
+        sessionStorage.setItem(actionKey, status);
+    }, [status, actionKey]);
+
+    const [loading, setLoading] = useState(null);
     const [message, setMessage] = useState("");
+    const [hasError, setHasError] = useState(false);
 
-    const canResolve = [
-        "admin",
-        "recruiter"
-    ].includes(user?.role);
+    const resolving = useRef(false);
+
+    const canResolve = ["admin", "recruiter"]
+        .includes(user?.role);
 
     const resolve = async decision => {
 
         if (
-            loading ||
+            resolving.current ||
             status !== "pending" ||
             !canResolve
         ) return;
 
         const confirmed = window.confirm(
             decision === "approve"
-                ? `Change ${action.candidateName}'s stage to ${action.proposedStage}?`
+                ? `Change ${action.candidateName}'s stage from ${action.currentStage} to ${action.proposedStage}?`
                 : "Reject this proposed action?"
         );
 
         if (!confirmed) return;
 
-        setLoading(true);
+        resolving.current = true;
+        setLoading(decision);
         setMessage("");
+        setHasError(false);
 
         try {
 
@@ -66,159 +88,222 @@ export default function ActionCard({ action }) {
                 setStatus(data.data.status);
             }
 
+            setHasError(true);
+
             setMessage(
                 data?.message ||
                 "Unable to resolve action. Check its status before retrying."
             );
 
         } finally {
-            setLoading(false);
+
+            resolving.current = false;
+            setLoading(null);
+
         }
     };
 
     return (
+        <div className="overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-sm">
 
-        <div className="border border-slate-200 bg-white rounded-xl p-5 mt-4">
+            {/* Header */}
 
-            <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3 border-b border-indigo-100 bg-indigo-50/70 p-4">
 
-                <div className="flex gap-2 items-center">
-
-                    <ShieldCheck
-                        size={22}
-                        className="text-indigo-600"
-                    />
-
-                    <h3 className="font-semibold">
-                        Proposed Action
-                    </h3>
-
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+                    <ShieldCheck size={22} />
                 </div>
 
-                <span className="bg-slate-100 rounded-full px-3 py-1 text-xs capitalize">
+                <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold text-slate-900">
+                        Action proposal
+                    </h3>
+
+                    <p className="text-xs text-slate-500">
+                        Human approval required
+                    </p>
+                </div>
+
+                <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyles[status] || statusStyles.pending
+                        }`}
+                >
                     {status}
                 </span>
 
             </div>
 
-            <p className="text-sm text-slate-500 mt-4">
-                Candidate
-            </p>
+            <div className="space-y-5 p-5">
 
-            <h4 className="font-semibold text-lg">
-                {action.candidateName}
-            </h4>
+                {/* Candidate */}
 
-            <div className="flex items-center gap-3 mt-4">
+                <div className="flex items-center gap-3">
 
-                <div className="flex-1 bg-slate-100 rounded-lg p-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                        <UserRound size={22} />
+                    </div>
 
-                    <p className="text-xs text-slate-500">
-                        Current stage at proposal
-                    </p>
-
-                    <p className="font-medium mt-1">
-                        {action.currentStage}
-                    </p>
-
-                </div>
-
-                <ArrowRight className="text-slate-400" />
-
-                <div className="flex-1 bg-indigo-50 rounded-lg p-3">
-
-                    <p className="text-xs text-indigo-500">
-                        Proposed stage
-                    </p>
-
-                    <p className="font-medium text-indigo-700 mt-1">
-                        {action.proposedStage}
-                    </p>
-
-                </div>
-
-            </div>
-
-            {status === "pending" && (
-
-                <>
-
-                    <p className="text-sm text-slate-500 mt-4">
-                        This proposal has not modified the candidate.
-                    </p>
-
-                    {action.expiresAt && (
-
-                        <p className="text-xs text-slate-400 mt-2">
-                            Expires: {
-                                new Date(
-                                    action.expiresAt
-                                ).toLocaleTimeString()
-                            }
+                    <div>
+                        <p className="text-xs text-slate-500">
+                            Candidate
                         </p>
 
-                    )}
+                        <h4 className="font-semibold text-slate-900">
+                            {action.candidateName}
+                        </h4>
+                    </div>
 
-                    {canResolve && (
+                </div>
 
-                        <div className="flex gap-3 mt-4">
+                {/* Stage transition */}
 
-                            <button
-                                disabled={loading}
-                                onClick={() => resolve("approve")}
-                                className="flex-1 flex justify-center items-center gap-2 bg-green-600 text-white p-3 rounded-lg disabled:opacity-50"
-                            >
-                                <CheckCircle size={18} />
+                <div className="flex items-center gap-3">
 
-                                {loading
-                                    ? "Processing..."
-                                    : "Approve"}
-                            </button>
+                    <div className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 p-4">
 
-                            <button
-                                disabled={loading}
-                                onClick={() => resolve("reject")}
-                                className="flex-1 flex justify-center items-center gap-2 border p-3 rounded-lg disabled:opacity-50"
-                            >
-                                <XCircle size={18} />
-                                Reject
-                            </button>
+                        <p className="text-xs text-slate-500">
+                            Previous stage
+                        </p>
+
+                        <p className="mt-1 break-words font-semibold text-slate-700">
+                            {action.currentStage}
+                        </p>
+
+                    </div>
+
+                    <ArrowRight
+                        size={20}
+                        className="shrink-0 text-slate-400"
+                    />
+
+                    <div className="min-w-0 flex-1 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+
+                        <p className="text-xs text-indigo-500">
+                            Proposed stage
+                        </p>
+
+                        <p className="mt-1 break-words font-semibold text-indigo-700">
+                            {action.proposedStage}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {status === "pending" && (
+                    <>
+                        <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+
+                            <AlertTriangle
+                                size={17}
+                                className="mt-0.5 shrink-0"
+                            />
+
+                            <span>
+                                This proposal has not modified the candidate.
+                                Review the details before approving.
+                            </span>
 
                         </div>
 
-                    )}
+                        {action.expiresAt && (
+                            <div className="flex items-center gap-2 text-xs text-slate-500">
 
-                </>
+                                <Clock3 size={14} />
 
-            )}
+                                Expires:{" "}
+                                {new Date(action.expiresAt)
+                                    .toLocaleString()}
 
-            {status === "approved" && (
+                            </div>
+                        )}
 
-                <p className="text-green-600 text-sm mt-4">
-                    Action approved and candidate updated.
-                </p>
+                        {canResolve ? (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-            )}
+                                <button
+                                    type="button"
+                                    disabled={Boolean(loading)}
+                                    onClick={() => resolve("approve")}
+                                    className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                                >
+                                    {loading === "approve" ? (
+                                        <Loader2 size={18} className="animate-spin" />
+                                    ) : (
+                                        <CheckCircle2 size={18} />
+                                    )}
 
-            {status === "rejected" && (
+                                    {loading === "approve"
+                                        ? "Approving..."
+                                        : "Approve change"}
+                                </button>
 
-                <p className="text-slate-600 text-sm mt-4">
-                    Action rejected. No change was executed.
-                </p>
+                                <button
+                                    type="button"
+                                    disabled={Boolean(loading)}
+                                    onClick={() => resolve("reject")}
+                                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                >
+                                    {loading === "reject" ? (
+                                        <Loader2 size={18} className="animate-spin" />
+                                    ) : (
+                                        <XCircle size={18} />
+                                    )}
 
-            )}
+                                    {loading === "reject"
+                                        ? "Rejecting..."
+                                        : "Reject"}
+                                </button>
 
-            {message && (
+                            </div>
+                        ) : (
+                            <p className="text-xs text-slate-500">
+                                You do not have permission to resolve this action.
+                            </p>
+                        )}
+                    </>
+                )}
 
-                <p
-                    role="status"
-                    className="text-sm text-slate-600 mt-3"
-                >
-                    {message}
-                </p>
+                {status === "approved" && (
+                    <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
 
-            )}
+                        <CheckCircle2 size={18} />
 
+                        Action approved and candidate updated.
+
+                    </div>
+                )}
+
+                {status === "rejected" && (
+                    <div className="flex items-center gap-2 rounded-xl bg-slate-100 p-3 text-sm text-slate-600">
+
+                        <XCircle size={18} />
+
+                        Action rejected. No change was executed.
+
+                    </div>
+                )}
+
+                {["expired", "failed"].includes(status) && (
+                    <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                        This action could not be executed.
+                        Generate a new proposal if needed.
+                    </div>
+                )}
+
+                {message && (
+                    <p
+                        role="status"
+                        className={`text-xs ${hasError
+                                ? "text-red-600"
+                                : "text-slate-500"
+                            }`}
+                    >
+                        {message}
+                    </p>
+                )}
+
+            </div>
         </div>
     );
 }
