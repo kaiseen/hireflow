@@ -1,6 +1,7 @@
 import Candidates from "./pages/Candidates";
 import Jobs from "./pages/Jobs";
 import ImportCSV from "./pages/ImportCSV";
+import Assistant from "./pages/Assistant";
 
 import {
   BrowserRouter,
@@ -75,7 +76,7 @@ function App() {
 
               <Route
                 path="/assistant"
-                element={<Placeholder title="AI Assistant" />}
+                element={<Assistant />}
               />
 
               <Route
