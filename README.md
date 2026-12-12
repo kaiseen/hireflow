@@ -216,10 +216,10 @@ http://localhost:5173
 - [x] Role-based authorization
 - [x] Frontend authentication
 - [x] Protected routes and dashboard foundation
-- [ ] Candidate management
-- [ ] Job management
-- [ ] CSV import
-- [ ] Groq AI agent integration
+- [x] Candidate management
+- [x] Job management
+- [x] CSV import
+- [x] Groq AI agent integration
 - [ ] Document retrieval and citations
 - [ ] Action confirmation workflow
 - [ ] Audit logging
